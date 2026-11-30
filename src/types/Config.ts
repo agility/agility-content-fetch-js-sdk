@@ -22,6 +22,14 @@ export interface Config {
   apiKey?: string | null;
   locale?: string | null;
   /**
+   * Names the app making the requests, such as "prod-website", "staging-website" or "ios-app".
+   * Sent on every request as the `Agility-Source` header, so API usage can be reported by where it
+   * comes from. At most 64 characters of letters, digits, space and `_ . : / -`. Optional: when it
+   * is not set (or is ""), no header is sent. It is a label, not a credential.
+   */
+  source?: string | null;
+
+  /**
    * Additional headers to include in the request.
    */
   headers?: { [key: string]: string };

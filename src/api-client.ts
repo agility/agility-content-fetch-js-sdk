@@ -11,7 +11,7 @@ import getSyncContent, { SyncContentRequestParams } from './methods/getSyncConte
 import getSyncPages, { SyncPagesRequestParams } from './methods/getSyncPages'
 import { logError, logDebug, logInfo, logDebugDetails, headersToObject } from './utils'
 import { Config } from './types/Config'
-import { isHttps } from './utils'
+import { isHttps, isValidSource } from './utils'
 import * as types from './types'
 import { RequestParams } from './types/Client'
 import { TypeError } from './types/errors/Errors'
@@ -28,6 +28,7 @@ import { TypeError } from './types/errors/Errors'
  * @param {Object} [config.caching] - Optional Caching options. Caching is disabled by default.
  * @param {number} [config.caching.maxAge] - In miliseconds. Default value is *0* (disabled). Recommeded value is *180000* (3 mins). Requests are cached in memory only (node or browser).
  * @param {string} [config.baseUrl] - Optionally override the default API Base Url.
+ * @param {string} [config.source] - Optionally name the app making the requests (such as "prod-website"). Sent as the `Agility-Source` header. At most 64 letters, digits, spaces and `_ . : / -`.
  * @return {AgilityFetch.Client}
  * @example
  *
@@ -95,6 +96,8 @@ function validateConfigParams(configParams: Config) {
 		throw new TypeError('When specifying a cache maxAge, you must set a number value in miliseconds, i.e. 180000 (3 mins).');
 	} else if (configParams.baseUrl && !isHttps(configParams.baseUrl)) {
 		throw new TypeError(`When specifying a baseUrl (${configParams.baseUrl}), it must be over HTTPs.`);
+	} else if (configParams.source !== undefined && configParams.source !== null && !isValidSource(configParams.source)) {
+		throw new TypeError('When specifying a source, it must be at most 64 characters of letters, digits, spaces and _ . : / -, i.e. "prod-website".');
 	} else {
 		return;
 	}
