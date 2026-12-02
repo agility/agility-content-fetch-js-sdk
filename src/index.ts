@@ -31,10 +31,14 @@ export type {
     SEORobots
 }
 
+import { FetchApiError } from "./types/errors/Errors"
+
 export {
-    getApi
+    getApi,
+    FetchApiError
 }
 
 module.exports = {
-    getApi
+    getApi,
+    FetchApiError
 }

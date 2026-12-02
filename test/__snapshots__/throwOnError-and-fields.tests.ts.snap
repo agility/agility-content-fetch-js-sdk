@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`unchanged by default (no throwOnError, no fields): list URLs, for every call shape 1`] = `
+[
+  "https://api.aglty.io/some-guid-u/fetch/en-us/list/posts?contentLinkDepth=1&",
+  "https://api.aglty.io/some-guid-u/fetch/en-us/list/posts?contentLinkDepth=1&sort=properties.modified&direction=desc&skip=100&take=50&",
+  "https://api.aglty.io/some-guid-u/fetch/fr-ca/list/posts?contentLinkDepth=0&expandAllContentLinks=true&",
+  "https://api.aglty.io/some-guid-u/fetch/en-us/list/posts?contentLinkDepth=1&filter=fields.title[eq]"A" OR fields.x[like]"b c"&",
+  "https://api.aglty.io/some-guid-u/fetch/en-us/list/posts?contentLinkDepth=1&filter=(fields.a%5Beq%5D%221%22%20AND%20fields.b%5Beq%5D%222%22)%20OR%20fields.c%5Beq%5D%223%22&",
+]
+`;
+
+exports[`unchanged by default (no throwOnError, no fields): sitemap and page URLs 1`] = `
+[
+  "https://api.aglty.io/some-guid-u/fetch/en-us/sitemap/flat/website",
+  "https://api.aglty.io/some-guid-u/fetch/en-us/sitemap/nested/website",
+  "https://api.aglty.io/some-guid-u/fetch/en-us/page/2?contentLinkDepth=2&expandAllContentLinks=true",
+]
+`;

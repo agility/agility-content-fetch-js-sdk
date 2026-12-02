@@ -14,7 +14,7 @@ import { Config } from './types/Config'
 import { isHttps } from './utils'
 import * as types from './types'
 import { RequestParams } from './types/Client'
-import { TypeError } from './types/errors/Errors'
+import { TypeError, FetchApiError } from './types/errors/Errors'
 
 /**
  * How to create an instance of an an API client for the Agility Content Fetch REST API.
@@ -265,6 +265,9 @@ class ApiClient {
 
 				// all other errors
 				logError({ config: this.config, message: `AgilityCMS Fetch API ERROR: Request returned a ${response.status} (${response.statusText}) response for ${fullUrl}. Duration: ${duration}ms.${bodySnippet}` })
+				if (this.config.throwOnError) {
+					throw new FetchApiError(`AgilityCMS Fetch API: ${response.status} ${response.statusText} for ${fullUrl}`, fullUrl, response.status)
+				}
 				return
 			}
 
@@ -297,6 +300,9 @@ class ApiClient {
 			return data
 
 		} catch (error) {
+			//a non-404 error response, already logged above (throwOnError)
+			if (error instanceof FetchApiError) throw error
+
 			const duration = Date.now() - startTime;
 
 			logDebugDetails({
@@ -316,6 +322,9 @@ class ApiClient {
 			});
 
 			logError({ config: this.config, message: `AgilityCMS Fetch API ERROR: Request failed for ${fullUrl} after ${duration}ms ... ${error}` })
+			if (this.config.throwOnError) {
+				throw new FetchApiError(`AgilityCMS Fetch API: request failed for ${fullUrl}: ${error}`, fullUrl, undefined, error)
+			}
 		}
 	}
 }

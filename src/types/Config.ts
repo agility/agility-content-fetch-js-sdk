@@ -52,5 +52,20 @@ export interface Config {
   caching?: {
     maxAge?: number; // caching disabled by default
   }
+
+  /**
+   * Throw when a request fails, instead of returning `undefined`. Default is false.
+   *
+   * By default every failure (a 5xx, a timeout, a network error, a body that isn't JSON)
+   * returns `undefined`, the same as a 404. With a data cache (Next.js ISR or "use cache"),
+   * that `undefined` can be cached, so one failed request becomes a lasting "not found".
+   *
+   * When true:
+   * - a 404 still returns `undefined` (the item, page or sitemap doesn't exist);
+   * - anything else throws a `FetchApiError` with the `status` (undefined when no response
+   *   came back or the body wasn't JSON) and the request `url`, so the render fails,
+   *   nothing is cached, and the next request tries again.
+   */
+  throwOnError?: boolean;
   fetchConfig?: any
 }

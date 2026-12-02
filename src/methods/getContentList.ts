@@ -125,6 +125,13 @@ export interface ContentListRequestParams {
 	filters?: Array<Filter>;
 	filtersLogicOperator?:
 	FilterLogicOperator;
+
+	/**
+	 * A comma separated list of the fields to return, for example "fields.title,fields.uRL".
+	 * Only those fields come back on each item. Names are case-sensitive and must match the
+	 * API's casing. Filters, sort, paging and totalCount are unaffected.
+	 */
+	fields?: string;
 }
 
 function getContentList(this: ApiClientInstance, requestParams: ContentListRequestParams): Promise<ContentList> {
@@ -137,7 +144,7 @@ function getContentList(this: ApiClientInstance, requestParams: ContentListReque
 	requestParams = { ...defaultParams, ...requestParams };
 
 	const req = {
-		url: buildPathUrl("list", requestParams.referenceName, requestParams.skip, requestParams.take, requestParams.sort, requestParams.direction, requestParams.filters, requestParams.filtersLogicOperator, requestParams.filterString, requestParams.contentLinkDepth, requestParams.expandAllContentLinks),
+		url: buildPathUrl("list", requestParams.referenceName, requestParams.skip, requestParams.take, requestParams.sort, requestParams.direction, requestParams.filters, requestParams.filtersLogicOperator, requestParams.filterString, requestParams.contentLinkDepth, requestParams.expandAllContentLinks, requestParams.fields),
 		method: 'get',
 		baseURL: buildRequestUrlPath(this.config, requestParams.locale ? requestParams.locale : requestParams.languageCode),
 		headers: buildAuthHeader(this.config),
@@ -197,6 +204,11 @@ function validateRequestParams(requestParams) {
 		throw new TypeError('FiltersLogicOperator parameter must have a value of "AND" or "OR"', validateRequestParams);
 	} else if (requestParams.expandAllContentLinks && typeof requestParams.expandAllContentLinks !== 'boolean') {
 		throw new TypeError('ExpandAllContentLinks parameter must be a value of true or false', validateRequestParams);
+	}
+
+	//checked on its own: the chain above stops at the filters branch
+	if (requestParams.fields !== undefined && requestParams.fields !== null && typeof requestParams.fields !== 'string') {
+		throw new TypeError('Fields parameter must be a comma separated string, for example "fields.title,fields.uRL"', validateRequestParams);
 	}
 
 	return true;
