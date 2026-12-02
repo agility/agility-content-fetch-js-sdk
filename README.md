@@ -59,6 +59,32 @@ const contentItems = await api.getContentItem({
 })
 ```
 
+### Telling "not found" apart from "failed" (`throwOnError`)
+
+By default a request that fails (a 5xx, a timeout, a network error, a body that isn't JSON) returns `undefined`, the same as a 404. With a data cache (Next.js ISR or `"use cache"`), that `undefined` can be cached, and one failed request becomes a lasting "not found".
+
+Set `throwOnError: true` to tell them apart. A 404 still returns `undefined`; anything else throws a `FetchApiError` with `status` (undefined when no response came back) and `url`, so nothing is cached and the next request tries again. It is off by default, so existing code is unchanged.
+
+```javascript
+import agility, { FetchApiError } from "@agility/content-fetch"
+
+const api = agility.getApi({ guid: "[guid]", apiKey: "[your-api-key]", throwOnError: true })
+
+const page = await api.getPage({ pageID: 2, locale: "en-us" }) // undefined only for a 404
+```
+
+### Returning only some fields (`fields`)
+
+`getContentList` takes `fields`, a comma separated list of the fields to return on each item. Names are case-sensitive and match the API's casing. Filters, sort, paging and `totalCount` are unaffected.
+
+```javascript
+const posts = await api.getContentList({
+	referenceName: "posts",
+	locale: "en-us",
+	fields: "fields.title,fields.uRL",
+})
+```
+
 ## Documentation
 
 Full documentation for this SDK can be found in our [Agility Fetch JS SDK Reference Doc](https://agilitycms.com/docs/javascript/content-fetch-js-sdk).

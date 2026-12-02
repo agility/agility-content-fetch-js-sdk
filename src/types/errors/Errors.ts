@@ -43,6 +43,25 @@ export class TypeError extends Error {
 }
 
 
+/**
+ * Thrown by a client created with `throwOnError: true` when a request fails for any
+ * reason other than a 404.
+ */
+export class FetchApiError extends Error {
+	/** The HTTP status, or undefined when no response came back (network error, timeout) or the body wasn't JSON. */
+	status?: number;
+	/** The request URL. */
+	url: string;
+
+	constructor(message: string, url: string, status?: number, cause?: unknown) {
+		super(message);
+		this.name = 'FetchApiError';
+		this.url = url;
+		this.status = status;
+		if (cause !== undefined) (this as any).cause = cause;
+	}
+}
+
 export class URIError extends Error {
 	constructor(message?: string, asserter = undefined) {
 		super(message);

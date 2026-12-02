@@ -120,7 +120,7 @@ function buildRequestUrlPath(config, locale) {
 	return urlPath;
 }
 
-function buildPathUrl(contentType, referenceName, skip, take, sort, direction, filters, filtersLogicOperator, filterString, contentLinkDepth, expandAllContentLinks) {
+function buildPathUrl(contentType, referenceName, skip, take, sort, direction, filters, filtersLogicOperator, filterString, contentLinkDepth, expandAllContentLinks, fields?) {
 	let url = `/${contentType}/${referenceName}?contentLinkDepth=${contentLinkDepth}&`;
 
 	filtersLogicOperator = filtersLogicOperator ? ` ${filtersLogicOperator} ` : ' AND ';
@@ -155,6 +155,11 @@ function buildPathUrl(contentType, referenceName, skip, take, sort, direction, f
 
 	if (expandAllContentLinks) {
 		url += `expandAllContentLinks=${expandAllContentLinks}&`;
+	}
+
+	//only when asked for: without it the URL is unchanged
+	if (fields) {
+		url += `fields=${encodeURIComponent(fields)}&`;
 	}
 
 	return url;
