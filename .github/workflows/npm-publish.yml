@@ -1,5 +1,21 @@
 name: Publish to npm
 
+# Publishes @agility/content-fetch to npm when a version tag (vX.Y.Z) is pushed, then creates the GitHub Release
+# with that version's notes from CHANGELOG.md.
+#
+# Release flow:
+#   1. Bump "version" in package.json and add its "## [X.Y.Z]" section to CHANGELOG.md, in the same PR.
+#   2. Tag the commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+#   3. This workflow checks the tag against package.json and the CHANGELOG, builds, tests, publishes, and creates
+#      the GitHub Release.
+#
+# npm dist-tags:
+#   - a prerelease (X.Y.Z-beta.N) publishes under its prerelease name ("beta") and is a GitHub prerelease; one of an
+#     older major than that tag already points at publishes as "<name>-<major>.x" (e.g. "beta-2.x");
+#   - a version of an older major than npm's "latest" (a fix from release/2.x while 3.x is latest) publishes under
+#     "release-<major>.x" and is not marked as GitHub's latest release, so it never replaces "latest";
+#   - anything else publishes as "latest". Promote a beta by hand: npm dist-tag add @agility/content-fetch@<version> latest
+
 on:
   push:
     tags:
@@ -7,11 +23,11 @@ on:
 
 jobs:
   publish:
-    name: Build and publish to npm
+    name: Build, publish to npm, create the GitHub Release
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write
+      contents: write # create the GitHub Release
+      id-token: write # required for npm Trusted Publisher (OIDC) provenance
 
     steps:
       - name: Checkout
@@ -28,6 +44,19 @@ jobs:
             exit 1
           fi
 
+      - name: Take this version's notes from CHANGELOG.md
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          awk -v v="$PKG_VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ] || ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "CHANGELOG.md has no '## [$PKG_VERSION]' section. Add it in the version's PR."
+            exit 1
+          fi
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -37,10 +66,47 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Build and test
+        run: npm run build && npm test
 
-      # Always publish under the beta dist-tag. Promote to latest manually:
-      #   npm dist-tag add @agility/content-fetch@<version> latest
+      - name: Pick the npm dist-tag
+        id: disttag
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          PKG_MAJOR=${PKG_VERSION%%.*}
+          PRERELEASE=$(echo "$PKG_VERSION" | grep -oP '(?<=-)[a-zA-Z]+' | head -1 || true)
+          LATEST=$(npm view @agility/content-fetch dist-tags.latest 2>/dev/null || echo "0.0.0")
+          LATEST_MAJOR=${LATEST%%.*}
+          if [ -n "$PRERELEASE" ]; then
+            TAG="$PRERELEASE"
+            # a prerelease of an older major than the one this tag already points at gets its own tag
+            CURRENT=$(npm view @agility/content-fetch "dist-tags.$PRERELEASE" 2>/dev/null || echo "0.0.0")
+            CURRENT_MAJOR=${CURRENT%%.*}
+            if [ "$PKG_MAJOR" -lt "$CURRENT_MAJOR" ]; then
+              TAG="${PRERELEASE}-${PKG_MAJOR}.x"
+            fi
+          elif [ "$PKG_MAJOR" -lt "$LATEST_MAJOR" ]; then
+            TAG="release-${PKG_MAJOR}.x"
+          else
+            TAG="latest"
+          fi
+          echo "Publishing $PKG_VERSION under npm dist-tag '$TAG' (npm latest is $LATEST)."
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([ -n "$PRERELEASE" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: Publish
-        run: npm publish --access public --tag beta
+        run: npm publish --access public --tag "${{ steps.disttag.outputs.tag }}"
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ARGS=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md)
+          if [ "${{ steps.disttag.outputs.prerelease }}" = "true" ]; then
+            ARGS+=(--prerelease --latest=false)
+          elif [ "${{ steps.disttag.outputs.tag }}" != "latest" ]; then
+            ARGS+=(--latest=false)
+          else
+            ARGS+=(--latest)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${ARGS[@]}"

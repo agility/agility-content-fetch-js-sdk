@@ -16,6 +16,7 @@
  * @property {number} [dynamicItemContentID] - If this page is a dynamic page, then this property will show the associated contentID of the dynamic content item.
  * @property {AgilityFetch.Types.SitemapVisibility} visible - Object that contains properties pertaining to the intended visibility of this page for seo and menus.
  * @property {AgilityFetch.Types.PageScripts} [scripts] - The page's custom head/body scripts, and whether it opts out of the instance's global scripts.
+ * @property {AgilityFetch.Types.PageVariant[]} [variants] - The page's variants (personalization). Omitted when the page has none.
  * @property {AgilityFetch.Types.GeoProperties} [geo] - The page's GEO / AEO properties (schema.org type, summary, structured data, AI-engine settings). Omitted when the page has none.
  */
 
@@ -46,6 +47,39 @@ import { SitemapVisibility } from "./SitemapVisibility";
 import { SEOProperties } from "./SEO";
 import { PageScripts } from "./PageScripts";
 import { GeoProperties } from "./Geo";
+import { ContentItem } from "./ContentItem";
+import { ContentReference } from "./ContentReference";
+
+    /**
+     * A component placed in a zone of a page variant.
+     * @typedef PageVariantZone
+     * @memberof AgilityFetch.Types
+     */
+    export interface PageVariantZone {
+      module: string;
+      /** The title of the placement, when it has one. */
+      title?: string;
+      item: ContentItem | ContentReference;
+    }
+
+    /**
+     * One variant of a page (personalization): an alternative title, SEO and zones, in the same zones as
+     * the page. Everything else (name, path, menu, scripts, canonical URL, robots) is the page's own.
+     * @typedef PageVariant
+     * @memberof AgilityFetch.Types
+     * @property {number} id - The ID of the variant, unique within its page.
+     * @property {string} key - The key of the variant, unique within its page.
+     * @property {string} title - The page title for this variant.
+     * @property {AgilityFetch.Types.SEOProperties} [seo] - The SEO properties for this variant.
+     * @property {Object.<string, AgilityFetch.Types.PageVariantZone[]>} zones - The zones of this variant.
+     */
+    export interface PageVariant {
+      id: number;
+      key: string;
+      title: string;
+      seo?: Partial<SEOProperties>;
+      zones: { [key: string]: PageVariantZone[] };
+    }
 
     export interface Page {
       pageID: number;
@@ -64,5 +98,7 @@ import { GeoProperties } from "./Geo";
       seo?: SEOProperties;
       scripts?: PageScripts | null;
       geo?: GeoProperties;
+      /** The page's variants (personalization), in tab order. Omitted when the page has none. */
+      variants?: PageVariant[];
     }
   

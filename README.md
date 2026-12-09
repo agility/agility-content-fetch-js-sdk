@@ -59,6 +59,33 @@ const contentItems = await api.getContentItem({
 })
 ```
 
+### Which version to use
+
+The major version of this package matches the data model of your instance, and matches the other Agility JavaScript SDKs (`@agility/management-sdk`, `@agility/content-sync`):
+
+| Your instance | `@agility/content-fetch` | `@agility/content-sync` | `@agility/management-sdk` |
+|---|---|---|---|
+| Classic data model | 2.x | 2.x (`beta-2.x` until released) | 2.x |
+| New data model | 3.x (from 3.1.0) | 3.x | 3.x |
+
+3.x also works on a Classic instance: the requests and responses are the same as 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
+
+### Variants and GUIDs (new data model, personalization)
+
+Content items and pages can carry `variants` (alternative versions of the item's fields, or of the page's title, SEO and zones, used by personalization). They are in the response only when there are some. On the new data model, `properties.guid` is also there. The types describe both:
+
+```typescript
+import agility, { ContentItem, Page } from "@agility/content-fetch"
+
+const item: ContentItem = await api.getContentItem({ contentID: 129, locale: "en-us" })
+for (const variant of item.variants ?? []) {
+	console.log(variant.key, variant.fields)
+}
+
+const page: Page = await api.getPage({ pageID: 2, locale: "en-us" })
+console.log(page.properties.guid, page.variants?.map((v) => v.key))
+```
+
 ### Telling "not found" apart from "failed" (`throwOnError`)
 
 By default a request that fails (a 5xx, a timeout, a network error, a body that isn't JSON) returns `undefined`, the same as a 404. With a data cache (Next.js ISR or `"use cache"`), that `undefined` can be cached, and one failed request becomes a lasting "not found".

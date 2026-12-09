@@ -13,5 +13,7 @@
       modified: Date;
       state: 1 | 2 | 3 | 4 | 5 | 6 | 7;
       versionID: number;
+      /** The page's GUID. Only returned for instances on the new data model; never present on Classic. */
+      guid?: string;
     }
   
