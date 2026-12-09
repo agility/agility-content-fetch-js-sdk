@@ -85,6 +85,20 @@ const posts = await api.getContentList({
 })
 ```
 
+### Naming the app that makes the requests
+
+Set `source` to say which app is calling, so usage can be reported by where it comes from (your production site, a staging site, a mobile app, a build job):
+
+```javascript
+const api = agility.getApi({
+	guid: "[guid]",
+	apiKey: "[your-api-key]",
+	source: "prod-website",
+})
+```
+
+It is sent on every request as the `Agility-Source` header. It must be at most 64 characters of letters, digits, spaces and `_ . : / -`; anything else throws a `TypeError` from `getApi`. When `source` is not set, no header is sent. It is a label, not a credential: it doesn't change what the API returns or how responses are cached.
+
 ## Documentation
 
 Full documentation for this SDK can be found in our [Agility Fetch JS SDK Reference Doc](https://agilitycms.com/docs/javascript/content-fetch-js-sdk).
