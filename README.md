@@ -68,11 +68,17 @@ The major version of this package matches the data model of your instance, and m
 | Classic data model | 2.x | 2.x (`beta-2.x` until released) | 2.x |
 | New data model | 3.x (from 3.1.0) | 3.x | 3.x |
 
-3.x also works on a Classic instance: the requests and responses are the same as 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
+3.x calls the Fetch API's `/v3/` routes and works only with an instance on the new data model. If your instance is Classic, stay on 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
 
-### Variants and GUIDs (new data model, personalization)
+The API refuses a `/v3/` request for any other instance with a 409: "This instance is not on the new data model. Use the v1 routes or the 2.x SDK, or upgrade the instance." By default the method returns `undefined` and the message is logged (unless `logLevel` is `silent`). With `throwOnError: true` it throws a `FetchApiError` with `status` 409 and that message in `message`.
 
-Content items and pages can carry `variants` (alternative versions of the item's fields, or of the page's title, SEO and zones, used by personalization). They are in the response only when there are some. On the new data model, `properties.guid` is also there. The types describe both:
+### Custom `baseUrl`
+
+Requests go to `{baseUrl}/{fetch|preview}/{locale}/...`, where the base URL ends in `/v3/{guid}`. If yours doesn't, the SDK adds what is missing (`/v3`, the guid, or both). A URL for another version, such as one containing `/v1/`, throws a `TypeError`. A proxy must forward the `/v3/{guid}/...` path to the Fetch API unchanged.
+
+### Variants and GUIDs (personalization)
+
+Content items and pages can carry `variants` (alternative versions of the item's fields, or of the page's title, SEO and zones, used by personalization). They are in the response only when there are some. `properties.guid` is also there. The types describe both:
 
 ```typescript
 import agility, { ContentItem, Page } from "@agility/content-fetch"

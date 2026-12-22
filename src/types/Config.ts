@@ -1,7 +1,9 @@
 export interface Config {
   /**
    * The optional baseUrl for the API.  If not provided, the API will use the default baseUrl for the instance.
-   * This is mostly used for testing purposes.
+   * This is mostly used for testing purposes and proxies.
+   * Requests always go to `{baseUrl ending in /v3/{guid}}/{fetch|preview}/...`: `/v3` and the guid are added
+   * when missing, and a URL for another API version throws a `TypeError`.
    */
   baseUrl?: string | null;
 

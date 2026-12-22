@@ -1,6 +1,6 @@
 // The new data model (PROD-3345) and personalization (PROD-3288) add `guid` and `variants` to Fetch API
 // responses. These tests replace global fetch, so they make no network calls:
-//  - a Classic response (no guid, no variants) comes back exactly as the API sent it, with the same request;
+//  - a response is passed through exactly as the API sent it, requested on the /v3 routes;
 //  - a new-data-model response (guid, variants) comes back exactly as sent and type-checks (ts-jest checks
 //    the shapes below against the exported types, so a shape that drifts from the Fetch API fails the suite).
 import * as agilityFetch from '../dist/node';
@@ -58,7 +58,7 @@ describe('new data model:', () => {
 
 	const api = (extra: any = {}) => agilityFetch.getApi({ guid: 'some-guid-u', apiKey: 'some-access-token', logLevel: 'silent', ...extra });
 
-	it('Classic: an item comes back exactly as sent, with no guid and no variants', async () => {
+	it('an item with no guid and no variants comes back exactly as sent', async () => {
 		body = classicItem;
 		const item: ContentItem = await api().getContentItem({ contentID: 22, locale: 'en-us' });
 		expect(item).toEqual(classicItem);
@@ -66,7 +66,7 @@ describe('new data model:', () => {
 		expect(item.properties.guid).toBeUndefined();
 	});
 
-	it('Classic: a page comes back exactly as sent', async () => {
+	it('a page with no variants comes back exactly as sent', async () => {
 		body = classicPage;
 		const page: Page = await api().getPage({ pageID: 2, locale: 'en-us' });
 		expect(page).toEqual(classicPage);
@@ -74,11 +74,11 @@ describe('new data model:', () => {
 		expect(page.properties.guid).toBeUndefined();
 	});
 
-	it('Classic: the request is unchanged (same URL, same headers, nothing extra)', async () => {
+	it('requests go to /v3, with no extra headers', async () => {
 		body = classicItem;
 		await api().getContentItem({ contentID: 22, locale: 'en-us' });
 		await api().getContentList({ referenceName: 'posts', locale: 'en-us', take: 5 });
-		expect(calls[0].url).toBe('https://api.aglty.io/some-guid-u/fetch/en-us/item/22?contentLinkDepth=1&expandAllContentLinks=false');
+		expect(calls[0].url).toBe('https://api.aglty.io/v3/some-guid-u/fetch/en-us/item/22?contentLinkDepth=1&expandAllContentLinks=false');
 		expect(Object.keys(calls[0].headers).sort()).toEqual(['APIKey', 'Accept', 'Content-Type', 'Guid']);
 		expect(calls[1].url).toContain('/fetch/en-us/list/posts?contentLinkDepth=1&');
 	});
@@ -108,7 +108,7 @@ describe('new data model:', () => {
 		expect(list).toEqual(body);
 	});
 
-	it('sends source (Agility-Source) the same on both data models', async () => {
+	it('sends source (Agility-Source)', async () => {
 		body = newItem;
 		await api({ source: 'dev-test' }).getContentItem({ contentID: 129, locale: 'en-us' });
 		expect(calls[0].headers['Agility-Source']).toBe('dev-test');
