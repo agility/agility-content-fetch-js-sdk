@@ -172,6 +172,12 @@ An essential part of contributing to this SDK is adding and running unit tests t
 > npm run test
 ```
 
+`npm run test` runs the tests that need no network. Ten more test files call a live Fetch API, set in `test/apiClients.config.ts`. They need an API that serves the `/v3/` routes and an instance on the new data model, so they run only when you ask for them:
+
+```
+> npm run test:live
+```
+
 ### Publishing a New Release
 
 Releases are published to npm automatically by [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml) whenever a `v*` tag is pushed to the repo. To cut a release:
