@@ -6,7 +6,21 @@ All notable changes to `@agility/content-fetch`. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [3.0.2-beta.0] - 2026-12-22
+
+The 3.x line starts at 3.0.2. This beta is the same code as 3.1.0-beta.1 under its final number.
+
+### Changed
+
+- **Renumbered from 3.1.0 to 3.0.2.** 3.0.0 and 3.0.1 were already used by earlier canary builds, and the two betas numbered 3.1.0 are withdrawn. If you installed `3.1.0-beta.0` or `3.1.0-beta.1`, install this one: `npm install @agility/content-fetch@beta`.
+- **3.x calls the Fetch API's `/v3/` routes**, which return `variants` for personalized items and pages.
+- **3.x needs an instance on the new data model.** Classic sites stay on 2.x. The API refuses other instances with a 409: you get `undefined` and a logged message, or with `throwOnError` a `FetchApiError` carrying the message.
+- A custom `baseUrl` is made to end in `/v3/{guid}`. One that names another API version throws a `TypeError`.
+- Field values come back typed (numbers and booleans as such, dates in UTC).
+
 ## [3.1.0-beta.1]
+
+Withdrawn. Use 3.0.2-beta.0, which is the same code.
 
 ### Changed
 
@@ -29,4 +43,4 @@ A beta of the types for the new data model and personalization.
 ### Compatibility
 
 - The new fields are all optional in the types, so existing TypeScript code still compiles.
-- This beta called the pre-v3 routes. Use 3.1.0-beta.1.
+- Withdrawn. This beta called the pre-v3 routes. Use 3.0.2-beta.0.

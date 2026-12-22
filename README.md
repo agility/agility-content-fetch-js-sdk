@@ -66,7 +66,7 @@ The major version of this package matches the data model of your instance, and m
 | Your instance | `@agility/content-fetch` | `@agility/content-sync` | `@agility/management-sdk` |
 |---|---|---|---|
 | Classic data model | 2.x | 2.x (`beta-2.x` until released) | 2.x |
-| New data model | 3.x (from 3.1.0) | 3.x | 3.x |
+| New data model | 3.x (from 3.0.2) | 3.x | 3.x |
 
 3.x calls the Fetch API's `/v3/` routes and works only with an instance on the new data model. If your instance is Classic, stay on 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
 
