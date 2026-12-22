@@ -1,7 +1,9 @@
 export interface Config {
   /**
    * The optional baseUrl for the API.  If not provided, the API will use the default baseUrl for the instance.
-   * This is mostly used for testing purposes.
+   * This is mostly used for testing purposes and proxies.
+   * Requests always go to `{baseUrl ending in /v3/{guid}}/{fetch|preview}/...`: `/v3` and the guid are added
+   * when missing, and a URL for another API version throws a `TypeError`.
    */
   baseUrl?: string | null;
 
@@ -21,6 +23,14 @@ export interface Config {
    */
   apiKey?: string | null;
   locale?: string | null;
+  /**
+   * Names the app making the requests, such as "prod-website", "staging-website" or "ios-app".
+   * Sent on every request as the `Agility-Source` header, so API usage can be reported by where it
+   * comes from. At most 64 characters of letters, digits, space and `_ . : / -`. Optional: when it
+   * is not set (or is ""), no header is sent. It is a label, not a credential.
+   */
+  source?: string | null;
+
   /**
    * Additional headers to include in the request.
    */

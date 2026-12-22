@@ -13,4 +13,6 @@
     originUrl: string;
     destinationUrl: string;
     statusCode: 301 | 302;
+    /** The redirection's GUID. Only returned for instances on the new data model. */
+    guid?: string;
   }

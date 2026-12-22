@@ -16,5 +16,7 @@ import { MediaItem } from './MediaItem';
       description: string;
       count: number;
       media: MediaItem[];
+      /** The gallery's GUID. Only returned for instances on the new data model. */
+      guid?: string;
     }
   

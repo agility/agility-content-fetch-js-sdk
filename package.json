@@ -1,6 +1,6 @@
 {
   "name": "@agility/content-fetch",
-  "version": "2.0.15",
+  "version": "3.0.2-beta.0",
   "description": "JS/TS library for the Agility Fetch API",
   "repository": {
     "type": "git",
@@ -22,6 +22,7 @@
     "build": "node build.js",
     "prepare": "npm run build",
     "test": "jest",
+    "test:live": "FETCH_LIVE_TESTS=1 jest",
     "generate-docs": "node_modules/.bin/jsdoc --configure .jsdoc.json --verbose"
   },
   "keywords": [

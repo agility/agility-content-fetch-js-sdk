@@ -11,7 +11,7 @@ import getSyncContent, { SyncContentRequestParams } from './methods/getSyncConte
 import getSyncPages, { SyncPagesRequestParams } from './methods/getSyncPages'
 import { logError, logDebug, logInfo, logDebugDetails, headersToObject } from './utils'
 import { Config } from './types/Config'
-import { isHttps } from './utils'
+import { isHttps, isValidSource } from './utils'
 import * as types from './types'
 import { RequestParams } from './types/Client'
 import { TypeError, FetchApiError } from './types/errors/Errors'
@@ -27,7 +27,9 @@ import { TypeError, FetchApiError } from './types/errors/Errors'
  * @param {boolean} [config.isPreview] - If your access token is for preview, then set this to true.
  * @param {Object} [config.caching] - Optional Caching options. Caching is disabled by default.
  * @param {number} [config.caching.maxAge] - In miliseconds. Default value is *0* (disabled). Recommeded value is *180000* (3 mins). Requests are cached in memory only (node or browser).
- * @param {string} [config.baseUrl] - Optionally override the default API Base Url.
+ * @param {string} [config.baseUrl] - Optionally override the default API Base Url. It is made to end in `/v3/{guid}`:
+ *   either part is added when missing. A baseUrl for another API version throws a TypeError.
+ * @param {string} [config.source] - Optionally name the app making the requests (such as "prod-website"). Sent as the `Agility-Source` header. At most 64 letters, digits, spaces and `_ . : / -`.
  * @return {AgilityFetch.Client}
  * @example
  *
@@ -58,6 +60,8 @@ const defaultConfig: Config = {
 };
 
 
+// 3.x is the new data model, which the Fetch API serves on its /v3 routes only. There is no option to
+// pick another version: /v1 and the bare routes answer without content variants and typed values.
 function buildBaseUrl(guid: string) {
 
 	const baseUrlSuffixes: { [key: string]: string } = {
@@ -75,14 +79,34 @@ function buildBaseUrl(guid: string) {
 	if (match) {
 		const env = match[1];
 		if (baseUrlSuffixes.hasOwnProperty(env)) {
-			const url = `https://api${baseUrlSuffixes[env]}.aglty.io/${guid}`;
+			const url = `https://api${baseUrlSuffixes[env]}.aglty.io/v3/${guid}`;
 			return url;
 		}
 	}
 
 	// use default url
-	const legacyUrl = `https://${guid}-api.agilitycms.cloud`;
+	// the guid has to be in the path too: the API only reads a /v3 request's guid from there
+	const legacyUrl = `https://${guid}-api.agilitycms.cloud/v3/${guid}`;
 	return legacyUrl;
+}
+
+/**
+ * Turns a custom `baseUrl` into one that ends in `/v3/{guid}`, so a custom URL can't call an older route.
+ */
+function buildCustomBaseUrl(baseUrl: string, guid: string) {
+	const url = baseUrl.replace(/\/+$/, '');
+	const path = url.replace(/^https:\/\/[^/]*/i, '').toLowerCase();
+	const id = guid.toLowerCase();
+
+	if (path.endsWith(`/v3/${id}`)) return url;
+
+	if (/\/v[12](\/|$)/.test(path) || /\/v3\//.test(path)) {
+		throw new TypeError(`The baseUrl (${baseUrl}) can't be used: @agility/content-fetch 3.x calls /v3/${guid}. Pass a baseUrl that ends in /v3/${guid}, or leave the version off.`);
+	}
+
+	if (path.endsWith('/v3')) return `${url}/${guid}`;
+	if (path.endsWith(`/${id}`)) return `${url.slice(0, -(guid.length + 1))}/v3/${guid}`;
+	return `${url}/v3/${guid}`;
 }
 
 function validateConfigParams(configParams: Config) {
@@ -95,6 +119,8 @@ function validateConfigParams(configParams: Config) {
 		throw new TypeError('When specifying a cache maxAge, you must set a number value in miliseconds, i.e. 180000 (3 mins).');
 	} else if (configParams.baseUrl && !isHttps(configParams.baseUrl)) {
 		throw new TypeError(`When specifying a baseUrl (${configParams.baseUrl}), it must be over HTTPs.`);
+	} else if (configParams.source !== undefined && configParams.source !== null && !isValidSource(configParams.source)) {
+		throw new TypeError('When specifying a source, it must be at most 64 characters of letters, digits, spaces and _ . : / -, i.e. "prod-website".');
 	} else {
 		return;
 	}
@@ -133,6 +159,7 @@ class ApiClient {
 		} else {
 			//we are using a custom url, make sure we include the guid in the headers
 			config.requiresGuidInHeaders = true;
+			config.baseUrl = buildCustomBaseUrl(config.baseUrl, config.guid || '');
 		}
 
 		this.config = config;
@@ -263,10 +290,14 @@ class ApiClient {
 					return
 				}
 
+				//409 is the API refusing an instance that isn't on the new data model: say what it said
+				const refusal = response.status === 409 ? getServerMessage(errorBody) : ''
+				const refusalSuffix = refusal ? ` ${refusal}` : ''
+
 				// all other errors
 				logError({ config: this.config, message: `AgilityCMS Fetch API ERROR: Request returned a ${response.status} (${response.statusText}) response for ${fullUrl}. Duration: ${duration}ms.${bodySnippet}` })
 				if (this.config.throwOnError) {
-					throw new FetchApiError(`AgilityCMS Fetch API: ${response.status} ${response.statusText} for ${fullUrl}`, fullUrl, response.status)
+					throw new FetchApiError(`AgilityCMS Fetch API: ${response.status} ${response.statusText} for ${fullUrl}${refusalSuffix ? `.${refusalSuffix}` : ''}`, fullUrl, response.status)
 				}
 				return
 			}
@@ -329,6 +360,19 @@ class ApiClient {
 	}
 }
 
+
+/** The message in an error response: the `error` or `message` of a JSON body, otherwise the body itself. */
+function getServerMessage(body: string) {
+	try {
+		const parsed = JSON.parse(body);
+		if (typeof parsed === 'string') return parsed;
+		const message = parsed?.error ?? parsed?.message;
+		if (typeof message === 'string') return message;
+	} catch (e) {
+		//plain text
+	}
+	return body.substring(0, 500).trim();
+}
 
 export function getApi(config: Config) {
 	validateConfigParams(config);

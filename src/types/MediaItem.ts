@@ -18,4 +18,6 @@ import { MediaItemMetaData } from "./MediaItemMetaData";
     size: number;
     modifiedOn: Date;
     metaData: MediaItemMetaData;
+    /** The media item's GUID. Only returned for instances on the new data model. */
+    guid?: string;
   }

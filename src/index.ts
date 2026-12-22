@@ -1,9 +1,9 @@
 import { Config } from "./types/Config"
-import { ContentItem } from "./types/ContentItem"
+import { ContentItem, ContentItemProperties, ContentItemVariant } from "./types/ContentItem"
 import { ContentList } from "./types/ContentList"
 import { Filter } from "./types/Filter"
 import { Gallery } from "./types/Gallery"
-import { Page } from "./types/Page"
+import { Page, PageVariant, PageVariantZone } from "./types/Page"
 import { PageScripts } from "./types/PageScripts"
 import { GeoProperties, GeoAi, SchemaType, LlmsInclude, AiCrawl, StructuredData } from "./types/Geo"
 import { SEOProperties, SEORobots } from "./types/SEO"
@@ -15,11 +15,15 @@ export type {
     ApiClientInstance,
     Config,
     ContentItem,
+    ContentItemProperties,
+    ContentItemVariant,
     ContentList,
     ContentReference,
     Filter,
     Gallery,
     Page,
+    PageVariant,
+    PageVariantZone,
     PageScripts,
     GeoProperties,
     GeoAi,

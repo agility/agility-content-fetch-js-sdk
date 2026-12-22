@@ -59,6 +59,39 @@ const contentItems = await api.getContentItem({
 })
 ```
 
+### Which version to use
+
+The major version of this package matches the data model of your instance, and matches the other Agility JavaScript SDKs (`@agility/management-sdk`, `@agility/content-sync`):
+
+| Your instance | `@agility/content-fetch` | `@agility/content-sync` | `@agility/management-sdk` |
+|---|---|---|---|
+| Classic data model | 2.x | 2.x (`beta-2.x` until released) | 2.x |
+| New data model | 3.x (from 3.0.2) | 3.x | 3.x |
+
+3.x calls the Fetch API's `/v3/` routes and works only with an instance on the new data model. If your instance is Classic, stay on 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
+
+The API refuses a `/v3/` request for any other instance with a 409: "This instance is not on the new data model. Use the v1 routes or the 2.x SDK, or upgrade the instance." By default the method returns `undefined` and the message is logged (unless `logLevel` is `silent`). With `throwOnError: true` it throws a `FetchApiError` with `status` 409 and that message in `message`.
+
+### Custom `baseUrl`
+
+Requests go to `{baseUrl}/{fetch|preview}/{locale}/...`, where the base URL ends in `/v3/{guid}`. If yours doesn't, the SDK adds what is missing (`/v3`, the guid, or both). A URL for another version, such as one containing `/v1/`, throws a `TypeError`. A proxy must forward the `/v3/{guid}/...` path to the Fetch API unchanged. The base URL must start with `https://`; any other scheme throws.
+
+### Variants and GUIDs (personalization)
+
+Content items and pages can carry `variants` (alternative versions of the item's fields, or of the page's title, SEO and zones, used by personalization). They are in the response only when there are some. `properties.guid` is also there. The types describe both:
+
+```typescript
+import agility, { ContentItem, Page } from "@agility/content-fetch"
+
+const item: ContentItem = await api.getContentItem({ contentID: 129, locale: "en-us" })
+for (const variant of item.variants ?? []) {
+	console.log(variant.key, variant.fields)
+}
+
+const page: Page = await api.getPage({ pageID: 2, locale: "en-us" })
+console.log(page.properties.guid, page.variants?.map((v) => v.key))
+```
+
 ### Telling "not found" apart from "failed" (`throwOnError`)
 
 By default a request that fails (a 5xx, a timeout, a network error, a body that isn't JSON) returns `undefined`, the same as a 404. With a data cache (Next.js ISR or `"use cache"`), that `undefined` can be cached, and one failed request becomes a lasting "not found".
@@ -84,6 +117,20 @@ const posts = await api.getContentList({
 	fields: "fields.title,fields.uRL",
 })
 ```
+
+### Naming the app that makes the requests
+
+Set `source` to say which app is calling, so usage can be reported by where it comes from (your production site, a staging site, a mobile app, a build job):
+
+```javascript
+const api = agility.getApi({
+	guid: "[guid]",
+	apiKey: "[your-api-key]",
+	source: "prod-website",
+})
+```
+
+It is sent on every request as the `Agility-Source` header. It must be at most 64 characters of letters, digits, spaces and `_ . : / -`; anything else throws a `TypeError` from `getApi`. When `source` is not set, no header is sent. It is a label, not a credential: it doesn't change what the API returns or how responses are cached.
 
 ## Documentation
 
@@ -123,6 +170,12 @@ An essential part of contributing to this SDK is adding and running unit tests t
 
 ```
 > npm run test
+```
+
+`npm run test` runs the tests that need no network. Ten more test files call a live Fetch API, set in `test/apiClients.config.ts`. They need an API that serves the `/v3/` routes and an instance on the new data model, so they run only when you ask for them:
+
+```
+> npm run test:live
 ```
 
 ### Publishing a New Release

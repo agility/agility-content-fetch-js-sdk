@@ -74,12 +74,12 @@ describe('getApi:', function () {
             apiKey: 'some-access-token',
             baseUrl: baseUrl
         });
-        expect(api.config.baseUrl).toBe(baseUrl);
+        expect(api.config.baseUrl).toBe(`${baseUrl}/v3/some-guid`);
         done();
     });
 
     it('should return an api client with new stackpath baseUrl based on canada', function (done) {
-        const baseUrl = 'https://api-ca.aglty.io/some-guid-c';
+        const baseUrl = 'https://api-ca.aglty.io/v3/some-guid-c';
         const api = agilityFetch.getApi({
             guid: 'some-guid-c',
             apiKey: 'some-access-token',
@@ -90,7 +90,7 @@ describe('getApi:', function () {
     });
 
     it('should return an api client with new stackpath baseUrl based on usa', function (done) {
-        const baseUrl = 'https://api.aglty.io/some-guid-u';
+        const baseUrl = 'https://api.aglty.io/v3/some-guid-u';
         const api = agilityFetch.getApi({
             guid: 'some-guid-u',
             apiKey: 'some-access-token',
@@ -101,7 +101,7 @@ describe('getApi:', function () {
     });
 
     it('should return an api client with new stackpath baseUrl based on us2', function (done) {
-        const baseUrl = 'https://api-usa2.aglty.io/someguid-us2';
+        const baseUrl = 'https://api-usa2.aglty.io/v3/someguid-us2';
         const api = agilityFetch.getApi({
             guid: 'someguid-us2',
             apiKey: 'some-access-token',
@@ -112,7 +112,7 @@ describe('getApi:', function () {
     });
 
     it('should return an api client with new stackpath baseUrl based on dev', function (done) {
-        const baseUrl = 'https://api-dev.aglty.io/some-guid-d';
+        const baseUrl = 'https://api-dev.aglty.io/v3/some-guid-d';
         const api = agilityFetch.getApi({
             guid: 'some-guid-d',
             apiKey: 'some-access-token',
@@ -123,7 +123,7 @@ describe('getApi:', function () {
     });
 
     it('should return an api client with legacy stackpath baseUrl', function (done) {
-        const baseUrl = 'https://some-guid-api.agilitycms.cloud';
+        const baseUrl = 'https://some-guid-api.agilitycms.cloud/v3/some-guid';
         const api = agilityFetch.getApi({
             guid: 'some-guid',
             apiKey: 'some-access-token',

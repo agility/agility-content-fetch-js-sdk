@@ -10,6 +10,8 @@ import { ContentReference } from "./ContentReference";
 
 export interface ContentZone {
   module: string;
+  /** The title of the placement, when it has one. */
+  title?: string;
   item: ContentItem | ContentReference;
   customData?: any;
 }
