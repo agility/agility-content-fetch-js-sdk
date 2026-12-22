@@ -74,7 +74,7 @@ The API refuses a `/v3/` request for any other instance with a 409: "This instan
 
 ### Custom `baseUrl`
 
-Requests go to `{baseUrl}/{fetch|preview}/{locale}/...`, where the base URL ends in `/v3/{guid}`. If yours doesn't, the SDK adds what is missing (`/v3`, the guid, or both). A URL for another version, such as one containing `/v1/`, throws a `TypeError`. A proxy must forward the `/v3/{guid}/...` path to the Fetch API unchanged.
+Requests go to `{baseUrl}/{fetch|preview}/{locale}/...`, where the base URL ends in `/v3/{guid}`. If yours doesn't, the SDK adds what is missing (`/v3`, the guid, or both). A URL for another version, such as one containing `/v1/`, throws a `TypeError`. A proxy must forward the `/v3/{guid}/...` path to the Fetch API unchanged. The base URL must start with `https://`; any other scheme throws.
 
 ### Variants and GUIDs (personalization)
 

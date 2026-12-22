@@ -2,7 +2,7 @@
 
 All notable changes to `@agility/content-fetch`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-**Major versions follow the other Agility JavaScript SDKs:** 2.x is for instances on the Classic data model, 3.x is only for instances on the new data model. See "Which version to use" in the README. (3.0.0 and 3.0.1 were early test builds published under the `canary` tag; use 3.1.0 or later.)
+**Major versions follow the other Agility JavaScript SDKs:** 2.x is for instances on the Classic data model, 3.x is only for instances on the new data model. See "Which version to use" in the README. (3.0.0 and 3.0.1 were early test builds published under the `canary` tag, and the two betas numbered 3.1.0 are withdrawn; use 3.0.2 or later.)
 
 ## [Unreleased]
 
