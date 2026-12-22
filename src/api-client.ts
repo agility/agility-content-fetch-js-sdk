@@ -361,12 +361,13 @@ class ApiClient {
 }
 
 
-/** The message in an error response: the `message` of a JSON body, otherwise the body itself. */
+/** The message in an error response: the `error` or `message` of a JSON body, otherwise the body itself. */
 function getServerMessage(body: string) {
 	try {
 		const parsed = JSON.parse(body);
 		if (typeof parsed === 'string') return parsed;
-		if (parsed && typeof parsed.message === 'string') return parsed.message;
+		const message = parsed?.error ?? parsed?.message;
+		if (typeof message === 'string') return message;
 	} catch (e) {
 		//plain text
 	}

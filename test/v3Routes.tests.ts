@@ -79,7 +79,7 @@ describe('v3 routes:', () => {
 
     it.each([
         ['plain text', refusal],
-        ['a JSON message', JSON.stringify({ message: refusal })],
+        ['the API error body', JSON.stringify({ error: refusal, statusCode: 409, exceptionMessage: refusal })],
     ])('a 409 (%s) returns undefined and logs the server message', async (_name, body) => {
         response = { status: 409, body };
         const error = jest.spyOn(console, 'error').mockImplementation(() => { });
@@ -90,7 +90,7 @@ describe('v3 routes:', () => {
 
     it.each([
         ['plain text', refusal],
-        ['a JSON message', JSON.stringify({ message: refusal })],
+        ['the API error body', JSON.stringify({ error: refusal, statusCode: 409, exceptionMessage: refusal })],
     ])('with throwOnError a 409 (%s) throws with the server message', async (_name, body) => {
         response = { status: 409, body };
         const err = await api({ throwOnError: true }).getContentItem({ contentID: 1, locale: 'en-us' }).catch((e: any) => e);
