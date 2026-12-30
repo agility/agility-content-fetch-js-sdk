@@ -165,6 +165,16 @@ function buildPathUrl(contentType, referenceName, skip, take, sort, direction, f
 	return url;
 }
 
+/** The request header that carries the `source` setting. */
+const SOURCE_HEADER = 'Agility-Source';
+
+/** The shape `source` must have: at most 64 letters, digits, spaces and `_ . : / -`. */
+const SOURCE_PATTERN = /^[A-Za-z0-9 _.:/-]{0,64}$/;
+
+function isValidSource(source: unknown): boolean {
+	return typeof source === 'string' && SOURCE_PATTERN.test(source);
+}
+
 function buildAuthHeader(config) {
 	let defaultAuthHeaders = {
 		APIKey: config.apiKey,
@@ -179,6 +189,15 @@ function buildAuthHeader(config) {
 	const headers = {
 		...defaultAuthHeaders,
 		...config.headers
+	}
+
+	// The source setting wins over an Agility-Source header passed in `headers`, whatever its case,
+	// so the request never carries two values.
+	if (typeof config.source === 'string' && config.source.length > 0) {
+		for (const key of Object.keys(headers)) {
+			if (key.toLowerCase() === SOURCE_HEADER.toLowerCase()) delete headers[key];
+		}
+		headers[SOURCE_HEADER] = config.source;
 	}
 
 	return headers
@@ -196,6 +215,8 @@ export {
 	buildPathUrl,
 	buildAuthHeader,
 	buildRequestUrlPath,
+	isValidSource,
+	SOURCE_HEADER,
 	isHttps,
 	logError,
 	logDebug,

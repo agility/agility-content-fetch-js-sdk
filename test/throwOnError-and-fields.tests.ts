@@ -93,7 +93,7 @@ describe('unchanged by default (no throwOnError, no fields):', () => {
         expect(err).toBeInstanceOf(agilityFetch.FetchApiError);
         expect(err.name).toBe('FetchApiError');
         expect(err.status).toBe(500);
-        expect(err.url).toBe('https://api.aglty.io/some-guid-u/fetch/en-us/page/2?contentLinkDepth=2&expandAllContentLinks=true');
+        expect(err.url).toBe('https://api.aglty.io/v3/some-guid-u/fetch/en-us/page/2?contentLinkDepth=2&expandAllContentLinks=true');
     });
 
     it('a 401, 429 and 503 throw too (only 404 means "not found")', async () => {
