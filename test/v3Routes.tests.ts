@@ -111,6 +111,19 @@ describe('v3 routes:', () => {
         }
     });
 
+    it.each(methods)('%s: with throwOnError a 409 throws too, named FetchApiError, live and preview', async (_name, read) => {
+        response = { status: 409, body: JSON.stringify({ error: refusal }) };
+        for (const isPreview of [false, true]) {
+            const err = await thrownBy(read(api({ isPreview, throwOnError: true })));
+            expect(err).toBeInstanceOf(AgilityDataModelError);
+            expect(err).toBeInstanceOf(FetchApiError);
+            expect(err.name).toBe('FetchApiError');
+            expect(err.status).toBe(409);
+            expect(err.url).toBe(calls[calls.length - 1].url);
+            expect(err.serverMessage).toBe(refusal);
+        }
+    });
+
     it.each(bodies)('a 409 (%s) says what is wrong and what to do, and is logged', async (_name, body) => {
         response = { status: 409, body };
         const error = jest.spyOn(console, 'error').mockImplementation(() => { });
