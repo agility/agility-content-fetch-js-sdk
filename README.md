@@ -85,7 +85,7 @@ try {
 }
 ```
 
-`@agility/nextjs` throws an error with the same name and fields from its own page helpers. `instanceof` the class from `@agility/content-fetch` is true for both. The error is also a `FetchApiError`, and with `throwOnError: true` its `name` stays `FetchApiError`, so code that already catches it that way keeps working.
+`@agility/nextjs` 16.4.0-beta.2 or later throws an error with the same name and fields from its own page helpers. `instanceof` the class from `@agility/content-fetch` is true for both. The error is also a `FetchApiError`, and with `throwOnError: true` its `name` stays `FetchApiError`, so code that already catches it that way keeps working.
 
 ### Custom `baseUrl`
 
