@@ -35,14 +35,16 @@ export type {
     SEORobots
 }
 
-import { FetchApiError } from "./types/errors/Errors"
+import { AgilityDataModelError, FetchApiError } from "./types/errors/Errors"
 
 export {
     getApi,
+    AgilityDataModelError,
     FetchApiError
 }
 
 module.exports = {
     getApi,
+    AgilityDataModelError,
     FetchApiError
 }

@@ -14,7 +14,7 @@ import { Config } from './types/Config'
 import { isHttps, isValidSource } from './utils'
 import * as types from './types'
 import { RequestParams } from './types/Client'
-import { TypeError, FetchApiError } from './types/errors/Errors'
+import { TypeError, AgilityDataModelError, FetchApiError } from './types/errors/Errors'
 
 /**
  * How to create an instance of an an API client for the Agility Content Fetch REST API.
@@ -290,14 +290,19 @@ class ApiClient {
 					return
 				}
 
-				//409 is the API refusing an instance that isn't on the new data model: say what it said
-				const refusal = response.status === 409 ? getServerMessage(errorBody) : ''
-				const refusalSuffix = refusal ? ` ${refusal}` : ''
-
 				// all other errors
 				logError({ config: this.config, message: `AgilityCMS Fetch API ERROR: Request returned a ${response.status} (${response.statusText}) response for ${fullUrl}. Duration: ${duration}ms.${bodySnippet}` })
+
+				//409 is the API refusing an instance that isn't on the new data model. Nothing can be read from it,
+				//so this always throws: `undefined` would look like "not found".
+				if (response.status === 409) {
+					const refusal = new AgilityDataModelError(getServerMessage(errorBody), fullUrl)
+					if (this.config.throwOnError) refusal.name = 'FetchApiError'
+					throw refusal
+				}
+
 				if (this.config.throwOnError) {
-					throw new FetchApiError(`AgilityCMS Fetch API: ${response.status} ${response.statusText} for ${fullUrl}${refusalSuffix ? `.${refusalSuffix}` : ''}`, fullUrl, response.status)
+					throw new FetchApiError(`AgilityCMS Fetch API: ${response.status} ${response.statusText} for ${fullUrl}`, fullUrl, response.status)
 				}
 				return
 			}
@@ -331,7 +336,7 @@ class ApiClient {
 			return data
 
 		} catch (error) {
-			//a non-404 error response, already logged above (throwOnError)
+			//an error response, already logged above (a 409, or throwOnError)
 			if (error instanceof FetchApiError) throw error
 
 			const duration = Date.now() - startTime;

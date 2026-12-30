@@ -62,6 +62,39 @@ export class FetchApiError extends Error {
 	}
 }
 
+/**
+ * Thrown by every client, with or without `throwOnError`, when the Fetch API answers 409: 3.x of this
+ * package was used with an instance that isn't on the new data model.
+ *
+ * It has the same fields as the `AgilityDataModelError` of `@agility/nextjs`, and `instanceof` this class is
+ * true for that one too, so one check catches both.
+ *
+ * It is a `FetchApiError`. A client created with `throwOnError: true` has always thrown a 409 as one, so
+ * there `name` stays "FetchApiError", and code that checks the name (as `@agility/nextjs` does) still works.
+ */
+export class AgilityDataModelError extends FetchApiError {
+	/** The message the API sent. Empty when it sent none. */
+	serverMessage: string;
+
+	constructor(serverMessage: string, url: string) {
+		// @agility/nextjs reads the server's message from what follows "<url>.", so that has to stay last
+		super(
+			`AgilityCMS Fetch API: this instance is not on the new data model, and @agility/content-fetch 3.x only works with one that is. ` +
+			`For a Classic instance, use the 2.x SDK: npm install @agility/content-fetch@^2. Or upgrade the instance to the new data model. ` +
+			`The API answered 409 for ${url}.${serverMessage ? ` ${serverMessage}` : ''}`,
+			url,
+			409
+		);
+		this.name = 'AgilityDataModelError';
+		this.serverMessage = serverMessage;
+	}
+
+	static [Symbol.hasInstance](error: any): boolean {
+		if (Function.prototype[Symbol.hasInstance].call(this, error)) return true;
+		return this === AgilityDataModelError && error instanceof Error && error.name === 'AgilityDataModelError';
+	}
+}
+
 export class URIError extends Error {
 	constructor(message?: string, asserter = undefined) {
 		super(message);

@@ -70,7 +70,22 @@ The major version of this package matches the data model of your instance, and m
 
 3.x calls the Fetch API's `/v3/` routes and works only with an instance on the new data model. If your instance is Classic, stay on 2.x. Fixes for the Classic line ship from the `release/2.x` branch.
 
-The API refuses a `/v3/` request for any other instance with a 409: "This instance is not on the new data model. Use the v1 routes or the 2.x SDK, or upgrade the instance." By default the method returns `undefined` and the message is logged (unless `logLevel` is `silent`). With `throwOnError: true` it throws a `FetchApiError` with `status` 409 and that message in `message`.
+The API refuses a `/v3/` request for any other instance with a 409: "This instance is not on the new data model. Use the v1 routes or the 2.x SDK, or upgrade the instance." Every method then throws an `AgilityDataModelError`, whether or not `throwOnError` is set, and the message says what to do. To fix it, install 2.x for a Classic instance (`npm install @agility/content-fetch@^2`), or upgrade the instance to the new data model.
+
+```javascript
+import agility, { AgilityDataModelError } from "@agility/content-fetch"
+
+try {
+	const sitemap = await api.getSitemapFlat({ channelName: "website", locale: "en-us" })
+} catch (error) {
+	if (error instanceof AgilityDataModelError) {
+		console.error(error.message) // also: error.status (409), error.url, error.serverMessage
+	}
+	throw error
+}
+```
+
+`@agility/nextjs` throws an error with the same name and fields from its own page helpers. `instanceof` the class from `@agility/content-fetch` is true for both. The error is also a `FetchApiError`, and with `throwOnError: true` its `name` stays `FetchApiError`, so code that already catches it that way keeps working.
 
 ### Custom `baseUrl`
 
@@ -94,7 +109,7 @@ console.log(page.properties.guid, page.variants?.map((v) => v.key))
 
 ### Telling "not found" apart from "failed" (`throwOnError`)
 
-By default a request that fails (a 5xx, a timeout, a network error, a body that isn't JSON) returns `undefined`, the same as a 404. With a data cache (Next.js ISR or `"use cache"`), that `undefined` can be cached, and one failed request becomes a lasting "not found".
+By default a request that fails (a 5xx, a timeout, a network error, a body that isn't JSON) returns `undefined`, the same as a 404. The one exception is a 409, which always throws (see [Which version to use](#which-version-to-use)). With a data cache (Next.js ISR or `"use cache"`), that `undefined` can be cached, and one failed request becomes a lasting "not found".
 
 Set `throwOnError: true` to tell them apart. A 404 still returns `undefined`; anything else throws a `FetchApiError` with `status` (undefined when no response came back) and `url`, so nothing is cached and the next request tries again. It is off by default, so existing code is unchanged.
 

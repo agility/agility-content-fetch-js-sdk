@@ -75,6 +75,8 @@ export interface Config {
    * - anything else throws a `FetchApiError` with the `status` (undefined when no response
    *   came back or the body wasn't JSON) and the request `url`, so the render fails,
    *   nothing is cached, and the next request tries again.
+   *
+   * A 409 (the instance isn't on the new data model) throws an `AgilityDataModelError` either way.
    */
   throwOnError?: boolean;
   fetchConfig?: any

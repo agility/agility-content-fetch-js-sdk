@@ -6,6 +6,10 @@ All notable changes to `@agility/content-fetch`. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Changed
+
+- **A 409 always throws `AgilityDataModelError`.** The Fetch API answers 409 when 3.x is used with an instance that isn't on the new data model. Before, every method returned `undefined` and the site failed later with an unrelated error. The error is exported, and says to use the 2.x SDK or upgrade the instance. It has `status`, `url` and `serverMessage`, like the `AgilityDataModelError` of `@agility/nextjs`, and `instanceof` matches both. It is also a `FetchApiError`: with `throwOnError`, where a 409 already threw, `name` is still `FetchApiError`. Other statuses are unchanged.
+
 ## [3.0.2-beta.0] - 2026-12-22
 
 The 3.x line starts at 3.0.2. This beta is the same code as 3.1.0-beta.1 under its final number.
